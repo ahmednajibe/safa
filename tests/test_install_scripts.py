@@ -555,12 +555,24 @@ def test_manager_manifests_reference_assets():
 def test_manager_manifests_have_real_version_and_hashes():
     """README's ``scoop install …/safa.json`` / ``brew install
     …/safa.rb`` / winget + AUR fetch the COMMITTED manifests — they must
-    carry pyproject's version and real 64-hex sums, not ``0.1.0`` +
-    ``<sha256-…>`` placeholders (scripts/bump_manifests.py fills them)."""
+    carry one real, already-published version and real 64-hex sums, not
+    ``0.1.0`` + ``<sha256-…>`` placeholders (scripts/bump_manifests.py
+    fills them).
+
+    The sums exist only once a release is built, so between the version
+    bump and the post-release bump_manifests run the manifests lag
+    pyproject by one release — allowed; ahead of pyproject is not."""
     import tomllib
 
-    ver = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))[
+    pyver = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))[
         "project"]["version"]
+    ver = json.loads((ROOT / "packaging/scoop/safa.json").read_text(
+        encoding="utf-8"))["version"]
+
+    def _key(v):
+        return tuple(int(x) for x in v.split("."))
+
+    assert _key(ver) <= _key(pyver), (ver, pyver)
     files = [
         ROOT / "packaging/winget/Safa.Safa.yaml",
         ROOT / "packaging/winget/Safa.Safa.installer.yaml",

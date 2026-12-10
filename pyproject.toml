@@ -1,6 +1,6 @@
 [project]
 name = "sound-system"
-version = "0.1.1"
+version = "0.1.2"
 description = "Safa (صفا) — local audio/video cleanup pipeline (SPEC.md)"
 requires-python = ">=3.11,<3.12"
 # Shared (variant-independent) dependencies. The torch stack and the ONNX
